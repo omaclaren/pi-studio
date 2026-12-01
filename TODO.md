@@ -1,14 +1,14 @@
 # TODO
 
-See [ROADMAP.md](ROADMAP.md) for the current status: `0.11.18` is released, and Studio is in a feature freeze from `0.11.9`, for use in normal work. [BUFFER-DESIGN.md](BUFFER-DESIGN.md) records the wider buffer architecture.
+See [ROADMAP.md](ROADMAP.md) for the current status: `0.11.19` is released, and Studio is in a feature freeze from `0.11.9`, for use in normal work. [BUFFER-DESIGN.md](BUFFER-DESIGN.md) records the wider buffer architecture.
 
 ## During the freeze (from 0.11.9, 3 Nov 2026)
 
 Fix only failures in normal use, lost data, effects on other people's processes or files, and security problems. Note anything else here for after the freeze.
 
-Exception (4 Nov, Oliver): candidate 119, an opt-in `PI_STUDIO_URL_FILE` for programs that open Studio ([#7](https://github.com/omaclaren/pi-studio/issues/7)), and `/studio --copy-url` for people. Then candidate 120 (5 Nov, Oliver): Follow as one switch, and a WebKit scroll fix.
+Exception (4 Nov, Oliver): candidate 119, an opt-in `PI_STUDIO_URL_FILE` for programs that open Studio ([#7](https://github.com/omaclaren/pi-studio/issues/7)), and `/studio --copy-url` for people. Then candidate 120 (5 Nov, Oliver): Follow as one switch, and a WebKit scroll fix. Small improvements are also fine when useful (2 Dec, Oliver): candidate 127, pi-repl's `PI_REPL_PYTHON` and `PI_REPL_JULIA` for the sessions Studio starts.
 
-Known limits at `0.11.18`, none of them a hold:
+Known limits at `0.11.19`, none of them a hold:
 
 - [ ] Homebrew bash 5.3: Ctrl+C while code runs leaves Studio waiting for that send. Earlier releases did the same; `/bin/bash` 3.2 and zsh complete. Catching SIGINT in the shell would fix it; decide whether Studio should set a trap in a person's shell.
 - [ ] zsh in a narrow pane (about 40 columns or less): the record keeps Studio's loader line before the output. The output cleaner compares at most eight rows; match this send's loader whatever its length, and add a real narrow-zsh test.
@@ -23,7 +23,7 @@ Known limits at `0.11.18`, none of them a hold:
 
 ## After the freeze
 
-- [ ] Bring `shared/studio-repl-activity.js` up to pi-repl's `shared/repl-record-activity.js` (the fix in `v0.12.1` for the own-send mark when no report fits), and confirm delivery in `before_provider_request` rather than `context_with_system`. `REPL_SESSION_RECORD_PROTOCOL.md` is already pi-repl `v0.13.1`'s (candidate 126). Studio's side of the channel is in `0.11.10`.
+- [ ] Bring `shared/studio-repl-activity.js` up to pi-repl's `shared/repl-record-activity.js` (the fix in `v0.12.1` for the own-send mark when no report fits), and confirm delivery in `before_provider_request` rather than `context_with_system`. `REPL_SESSION_RECORD_PROTOCOL.md` is already pi-repl `v0.13.1`'s (candidate 126). Studio's side of the channel is in `0.11.10`. pi-repl's newer module keeps a pending own send out of later reports, so with it Studio's tool results must discard a cancelled result's pending report, as pi-repl `v0.15.0`'s `finishRecordActivity` does; Studio's present copy has no such rule and needs nothing.
 - [x] Cells typed at LFortran's own prompt show as "<name> · via LFortran prompt" (candidate 126, 17 Nov): pi-repl `0.13.1`'s helper records them under origin `pi-repl`, mode `raw` and the request-ID prefix `lfortran:prompt:`. The prefix is in `PERSON_CHANNELS` in `shared/studio-repl-activity.js` and in the page's copy, and the protocol doc is pi-repl `v0.13.1`'s. Read from pi-repl's code and docs, not run against a live LFortran session.
 - [ ] Before building anything that joins the agent's questions and answers to the REPL record (a prompt inside the record, a merged export; compared with Solveit's dialogs, 17 Nov), try it by hand: ask the agent to write up a session's REPL work as a document, with the questions and answers in order. It has both halves already, its conversation and the record tools (`recent`, `entryId`). Build something only if the results are useful and keep the same shape. Not defined yet: which questions belong, cells sent from another harness, branches and compaction, and how much of each answer to keep. The preference is one conversation, with the agent given context and simple tools (Oliver, 17 Nov).
 - [ ] Say which Pi version Studio needs, in the README's requirements or as a warning at load on an older Pi. `context_with_system`, used since `0.11.7`, came in Pi 0.87.0; Studio is tested against 1.2.0. Not as a range in `package.json`: Pi installs extensions with peer dependencies ignored (`--legacy-peer-deps` or `--omit=peer`), and its loader asks for Pi's own packages as peer dependencies with a `*` range.
