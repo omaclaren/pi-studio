@@ -60,6 +60,8 @@ import {
 	cleanStudioReplOutput,
 	firstStudioReplPanes,
 	buildStudioReplDeadPaneCloseArgs,
+	getStudioReplCommandSetting,
+	getStudioReplConfiguredCommand,
 	isStudioGnuplotSession,
 	isStudioReplReadyLine,
 	parseStudioReplPaneCwd,
@@ -11487,6 +11489,9 @@ function normalizeStudioReplRuntime(value: unknown): StudioReplRuntime | null {
 }
 
 function getDefaultStudioReplRuntimeCommand(runtime: StudioReplRuntime): string {
+	// pi-repl's PI_REPL_PYTHON and PI_REPL_JULIA, so both start the same interpreter.
+	const configured = getStudioReplConfiguredCommand(runtime, process.env);
+	if (configured) return configured;
 	if (runtime === "shell") return String(process.env.SHELL || "bash").trim() || "bash";
 	if (runtime === "python") return "python3";
 	if (runtime === "ipython") return "ipython";
@@ -11832,8 +11837,10 @@ async function startStudioReplSession(runtime: StudioReplRuntime, cwd: string, o
 	if (!/^\$\d+$/.test(sessionId) || !/^%\d+$/.test(paneId)) return { ok: false, message: `Started ${sessionName}, but tmux didn't report its ID. Check it before running code.` };
 	runStudioTmux(["set-option", "-q", "-t", sessionId, STUDIO_REPL_RUNTIME_OPTION, runtime], { timeout: 3_000 });
 	if (gnuplotOwner) runStudioTmux(["set-option", "-q", "-t", sessionId, GNUPLOT_OWNER_OPTION, gnuplotOwner], { timeout: 3_000 });
-	const started = `Started ${options?.newSession ? "new " : ""}${label} REPL${commandOverride ? ` with custom command: ${commandOverride}` : ""}`;
-	const exited = `${label} exited while starting. Check the command: ${command}.`;
+	// A setting's command is named by its setting, not shown: it can carry a credential.
+	const setting = !commandOverride && getStudioReplConfiguredCommand(runtime, process.env) ? getStudioReplCommandSetting(runtime) : "";
+	const started = `Started ${options?.newSession ? "new " : ""}${label} REPL${commandOverride ? ` with custom command: ${commandOverride}` : setting ? ` with ${setting}'s command` : ""}`;
+	const exited = setting ? `${label} exited while starting. Check ${setting}'s command.` : `${label} exited while starting. Check the command: ${command}.`;
 	// Wait for the runtime's normal prompt, only reading the pane: no probe, Enter or Ctrl-C (Sol).
 	const deadline = Date.now() + (runtime === "matlab" ? STUDIO_REPL_MATLAB_START_WAIT_MS : STUDIO_REPL_START_WAIT_MS);
 	let ready = false;

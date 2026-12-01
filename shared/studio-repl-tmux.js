@@ -35,6 +35,40 @@ export function acceptsStudioReplPaste(stdout) {
 }
 
 /**
+ * pi-repl's setting for the command that starts a runtime (pi-repl 0.14.0):
+ * PI_REPL_PYTHON for Python and IPython, PI_REPL_JULIA for Julia.
+ *
+ * @param {string} runtime
+ * @returns {"PI_REPL_PYTHON" | "PI_REPL_JULIA" | ""}
+ */
+export function getStudioReplCommandSetting(runtime) {
+	if (runtime === "python" || runtime === "ipython") return "PI_REPL_PYTHON";
+	if (runtime === "julia") return "PI_REPL_JULIA";
+	return "";
+}
+
+/**
+ * The command a setting gives a runtime, so that a session Studio starts uses the
+ * interpreter pi-repl would: such as `.venv/bin/python`, `uv run python` or
+ * `julia --project=@.`. As in pi-repl, IPython starts as PI_REPL_PYTHON's command
+ * with `-m IPython`, so both use its environment. Studio runs it as it runs any
+ * start command, not through a login shell as pi-repl does.
+ *
+ * The command can carry a credential, as an environment assignment or in a URL.
+ * Name the setting in messages; don't show the command.
+ *
+ * @param {string} runtime
+ * @param {Record<string, string | undefined>} environment
+ * @returns {string} "" when the runtime has no setting or it is unset or blank
+ */
+export function getStudioReplConfiguredCommand(runtime, environment) {
+	const setting = getStudioReplCommandSetting(runtime);
+	const configured = setting ? String(environment?.[setting] ?? "").trim() : "";
+	if (!configured) return "";
+	return runtime === "ipython" ? `${configured} -m IPython` : configured;
+}
+
+/**
  * Build the tmux arguments for a Studio-owned REPL session. tmux prints the new
  * session's ID and its first pane's ID, so Studio can address both even if
  * another session takes the name or another window appears.

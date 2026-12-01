@@ -40,6 +40,10 @@ env.STUDIO_TEST_PI_REPL_LOG = join(root, "pi-repl-activity.log");
 // The agent is told of record entries as by default, whatever this machine sets.
 delete env.PI_REPL_RECORD_ACTIVITY;
 delete env.PI_REPL_PANE_ACTIVITY;
+// Runtimes start with Studio's own commands, whatever this machine sets (candidate 127;
+// test/studio-repl-command-setting.test.js sets them).
+delete env.PI_REPL_PYTHON;
+delete env.PI_REPL_JULIA;
 // Where Studio, run with that TMPDIR, keeps its shared records and send leases.
 const recordRoot = join(root, `pi-repl-session-records-${process.getuid()}`);
 delete env.TMUX;

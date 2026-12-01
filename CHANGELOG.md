@@ -4,6 +4,9 @@ All notable changes to `pi-studio` are documented here.
 
 ## [Unreleased]
 
+### Changed
+- A Python, IPython or Julia session you start from Studio's REPL pane uses pi-repl's `PI_REPL_PYTHON` or `PI_REPL_JULIA` when it's set, so Studio and pi-repl start the same interpreter. `PI_REPL_PYTHON` is the command that starts Python, such as `.venv/bin/python` or `uv run python`; IPython starts as that command with `-m IPython`. `PI_REPL_JULIA` is Julia's, such as `julia --project=@.`. Before, Studio started `python3`, `ipython` or `julia` whatever these said. A **Start cmd** typed in the pane still comes first, and a session already running keeps the interpreter it started with. Studio's messages name the setting and don't show its command, which can carry a credential. Studio runs the command as it runs any start command, not through a login shell as pi-repl does, so a command that relies on a shell alias or on your shell's startup files may need its full path.
+
 ## [0.11.18] — 2026-11-17
 
 ### Changed

@@ -165,6 +165,7 @@ For a script, an editor or a container that opens Studio itself, set `PI_STUDIO_
 | `BRAVE_API_KEY` | Enables web search in side questions |
 | `PI_STUDIO_FONT_MONO`, `PI_STUDIO_FONT_UI`, `PI_STUDIO_FONT_PROSE` | CSS font stacks for code, interface and previews |
 | `PI_STUDIO_REPL_ECHO_MODE` | Default pane echo for `studio_repl_send`: `summary` (the default), `off` or `full` |
+| `PI_REPL_PYTHON`, `PI_REPL_JULIA` | The command that starts Python or Julia in a session Studio starts, such as `.venv/bin/python`, `uv run python` or `julia --project=@.`, as in pi-repl; IPython starts as `PI_REPL_PYTHON`'s command with `-m IPython`. A **Start cmd** typed in the REPL pane comes first. Not run through a login shell |
 | `PI_REPL_USER_NAME` | The name your REPL sends and notes are recorded under, ahead of the name saved with pi-repl |
 | `PI_REPL_RECORD_ACTIVITY` | Whether the agent is told of new REPL record entries: `on` (the default: at a run's start and in REPL tool results), `send` (in results only) or `off`; unset, it follows `PI_REPL_PANE_ACTIVITY` |
 | `PI_STUDIO_URL_FILE` | An absolute path where Studio writes the last URL it printed for its main view, for a program to read ([see above](#network-and-ssh)); a file of its own for each Pi process |
